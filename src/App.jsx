@@ -5,6 +5,7 @@ import ProtectedRoute from './components/auth/ProtectedRoute';
 import CreatePortal from './pages/CreatePortal';
 import ExploreMode from './pages/ExploreMode';
 import Marketplace from './pages/Marketplace';
+import FirstAccessModal from './components/policies/FirstAccessModal';
 import PortalButton from './components/PortalButton';
 import PortalCard from './components/PortalCard';
 import Navigation from './components/Navigation';
@@ -18,6 +19,23 @@ import './App.css';
 function App() {
   const [activeTab, setActiveTab] = useState('home');
   const [isLoading, setIsLoading] = useState(false);
+  const [showFirstAccessModal, setShowFirstAccessModal] = useState(false);
+
+  // Verificar se é o primeiro acesso
+  React.useEffect(() => {
+    const termsAccepted = localStorage.getItem('portales_terms_accepted');
+    if (!termsAccepted) {
+      setShowFirstAccessModal(true);
+    }
+  }, []);
+
+  const handleAcceptTerms = () => {
+    setShowFirstAccessModal(false);
+  };
+
+  const handleCloseTerms = () => {
+    setShowFirstAccessModal(false);
+  };
 
   const mockPortals = [
     {
@@ -213,6 +231,13 @@ function App() {
         <Navigation 
           activeTab={activeTab} 
           onTabChange={setActiveTab} 
+        />
+
+        {/* Modal de Primeiro Acesso */}
+        <FirstAccessModal
+          isOpen={showFirstAccessModal}
+          onAccept={handleAcceptTerms}
+          onClose={handleCloseTerms}
         />
       </div>
     </AuthProvider>

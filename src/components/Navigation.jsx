@@ -1,15 +1,18 @@
 import React, { useState } from 'react';
-import { Home, Plus, Search, ShoppingBag, User, LogIn } from 'lucide-react';
+import { Home, Plus, Search, ShoppingBag, User, LogIn, Settings } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { useAuth } from '../contexts/AuthContext';
 import AuthModal from './auth/AuthModal';
 import UserProfile from './auth/UserProfile';
+import PoliciesMenu from './policies/PoliciesMenu';
+import NotificationSystem from './policies/NotificationSystem';
 import '../App.css';
 
 const Navigation = ({ activeTab = 'home', onTabChange }) => {
   const { currentUser } = useAuth();
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
+  const [showPoliciesMenu, setShowPoliciesMenu] = useState(false);
 
   const tabs = [
     { id: 'home', icon: Home, label: 'Home' },
@@ -39,6 +42,15 @@ const Navigation = ({ activeTab = 'home', onTabChange }) => {
 
   return (
     <>
+      {/* Header com notificações - apenas quando logado */}
+      {currentUser && (
+        <div className="fixed top-0 left-0 right-0 bg-card/80 backdrop-blur-lg border-b border-border z-40">
+          <div className="flex justify-end items-center py-3 px-4">
+            <NotificationSystem />
+          </div>
+        </div>
+      )}
+
       <nav className="fixed bottom-0 left-0 right-0 bg-card/80 backdrop-blur-lg border-t border-border z-50">
         <div className="flex justify-around items-center py-2 px-4">
           {tabs.map(({ id, icon: Icon, label, requiresAuth }) => (
@@ -93,6 +105,16 @@ const Navigation = ({ activeTab = 'home', onTabChange }) => {
             </span>
           </button>
         </div>
+
+        {/* Footer com link para políticas */}
+        <div className="px-4 py-2 border-t border-border/50">
+          <button
+            onClick={() => setShowPoliciesMenu(true)}
+            className="w-full text-center text-xs text-muted-foreground hover:text-foreground transition-colors"
+          >
+            Termos e Política de Conteúdo
+          </button>
+        </div>
       </nav>
 
       {/* Modals */}
@@ -105,6 +127,11 @@ const Navigation = ({ activeTab = 'home', onTabChange }) => {
       <UserProfile
         isOpen={showProfile}
         onClose={() => setShowProfile(false)}
+      />
+
+      <PoliciesMenu
+        isOpen={showPoliciesMenu}
+        onClose={() => setShowPoliciesMenu(false)}
       />
     </>
   );

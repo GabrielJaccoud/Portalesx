@@ -1,4 +1,5 @@
 import OpenAI from 'openai';
+import aiCache from '../utils/aiCache.js';
 
 // Configurar OpenAI
 const openai = new OpenAI({
@@ -16,6 +17,12 @@ export class AIService {
    */
   static async analyzeImage(imageUrl, analysisType = 'artwork') {
     try {
+      // Verificar cache primeiro
+      const cached = aiCache.get(imageUrl, analysisType);
+      if (cached) {
+        return cached;
+      }
+
       const prompts = {
         description: `Analise esta imagem e forneça uma descrição detalhada em português brasileiro. 
         Inclua cores, composição, estilo e elementos visuais principais.`,
@@ -78,9 +85,10 @@ export class AIService {
       const content = response.choices[0].message.content;
       
       // Tentar parsear como JSON se for um tipo estruturado
+      let result;
       if (['artwork', 'objects', 'emotions', 'portal_suggestions'].includes(analysisType)) {
         try {
-          return {
+          result = {
             success: true,
             type: analysisType,
             data: JSON.parse(content),
@@ -88,21 +96,26 @@ export class AIService {
           };
         } catch (parseError) {
           // Se não conseguir parsear, retornar como texto
-          return {
+          result = {
             success: true,
             type: analysisType,
             data: { description: content },
             raw: content
           };
         }
+      } else {
+        result = {
+          success: true,
+          type: analysisType,
+          data: { description: content },
+          raw: content
+        };
       }
+
+      // Salvar no cache
+      aiCache.set(imageUrl, analysisType, result);
       
-      return {
-        success: true,
-        type: analysisType,
-        data: { description: content },
-        raw: content
-      };
+      return result;
       
     } catch (error) {
       console.error('Erro na análise de imagem:', error);

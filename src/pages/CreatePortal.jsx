@@ -14,6 +14,7 @@ import {
 import ImageUpload from '../components/upload/ImageUpload';
 import ImageGallery from '../components/upload/ImageGallery';
 import AIAnalysisPanel from '../components/ai/AIAnalysisPanel';
+import ContentPolicyValidator from '../components/policies/ContentPolicyValidator';
 import { useAuth } from '../contexts/AuthContext';
 
 export default function CreatePortal({ onBack }) {
@@ -26,7 +27,13 @@ export default function CreatePortal({ onBack }) {
     description: '',
     category: 'art',
     isPublic: true,
-    tags: []
+    tags: [],
+    hasGeolocation: false,
+    usesAI: false
+  });
+  const [policyValidation, setPolicyValidation] = useState({
+    isValid: false,
+    acceptedPolicies: {}
   });
   const { userProfile } = useAuth();
 
@@ -78,6 +85,9 @@ export default function CreatePortal({ onBack }) {
   const handleAIAnalysisComplete = (analysis) => {
     setAiAnalysis(analysis);
     
+    // Detectar se usa IA
+    setPortalData(prev => ({ ...prev, usesAI: true }));
+    
     // Auto-aplicar sugestões se disponíveis
     if (analysis.metadata) {
       if (analysis.metadata.titles && analysis.metadata.titles.length > 0 && !portalData.title) {
@@ -92,6 +102,13 @@ export default function CreatePortal({ onBack }) {
         setPortalData(prev => ({ ...prev, tags: analysis.metadata.tags }));
       }
     }
+  };
+
+  const handlePolicyValidationChange = (isValid, acceptedPolicies) => {
+    setPolicyValidation({
+      isValid,
+      acceptedPolicies
+    });
   };
 
   const handleSuggestionApply = (type, suggestion) => {
@@ -465,6 +482,13 @@ export default function CreatePortal({ onBack }) {
         )}
       </div>
 
+      {/* Validação de Políticas de Conteúdo */}
+      <ContentPolicyValidator
+        portalData={portalData}
+        onValidationChange={handlePolicyValidationChange}
+        showValidation={true}
+      />
+
       <div className="flex justify-between">
         <motion.button
           onClick={handlePrevious}
@@ -478,7 +502,8 @@ export default function CreatePortal({ onBack }) {
 
         <motion.button
           onClick={handleSavePortal}
-          className="px-8 py-3 bg-gradient-to-r from-green-600 to-emerald-600 text-white font-semibold rounded-lg hover:from-green-700 hover:to-emerald-700 transition-all duration-300 flex items-center space-x-2"
+          disabled={!policyValidation.isValid}
+          className="px-8 py-3 bg-gradient-to-r from-green-600 to-emerald-600 text-white font-semibold rounded-lg hover:from-green-700 hover:to-emerald-700 transition-all duration-300 flex items-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
         >
