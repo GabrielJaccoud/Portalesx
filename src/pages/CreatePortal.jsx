@@ -8,16 +8,19 @@ import {
   Eye,
   Settings,
   Palette,
-  Layers
+  Layers,
+  Brain
 } from 'lucide-react';
 import ImageUpload from '../components/upload/ImageUpload';
 import ImageGallery from '../components/upload/ImageGallery';
+import AIAnalysisPanel from '../components/ai/AIAnalysisPanel';
 import { useAuth } from '../contexts/AuthContext';
 
 export default function CreatePortal({ onBack }) {
   const [step, setStep] = useState(1);
   const [uploadedImages, setUploadedImages] = useState([]);
   const [selectedImage, setSelectedImage] = useState(null);
+  const [aiAnalysis, setAiAnalysis] = useState(null);
   const [portalData, setPortalData] = useState({
     title: '',
     description: '',
@@ -66,9 +69,55 @@ export default function CreatePortal({ onBack }) {
     console.log('Salvando portal:', {
       ...portalData,
       images: uploadedImages,
-      selectedImage
+      selectedImage,
+      aiAnalysis
     });
     alert('Portal criado com sucesso! (Funcionalidade em desenvolvimento)');
+  };
+
+  const handleAIAnalysisComplete = (analysis) => {
+    setAiAnalysis(analysis);
+    
+    // Auto-aplicar sugestões se disponíveis
+    if (analysis.metadata) {
+      if (analysis.metadata.titles && analysis.metadata.titles.length > 0 && !portalData.title) {
+        setPortalData(prev => ({ ...prev, title: analysis.metadata.titles[0] }));
+      }
+      
+      if (analysis.metadata.description && !portalData.description) {
+        setPortalData(prev => ({ ...prev, description: analysis.metadata.description }));
+      }
+      
+      if (analysis.metadata.tags && analysis.metadata.tags.length > 0) {
+        setPortalData(prev => ({ ...prev, tags: analysis.metadata.tags }));
+      }
+    }
+  };
+
+  const handleSuggestionApply = (type, suggestion) => {
+    switch (type) {
+      case 'title':
+        setPortalData(prev => ({ ...prev, title: suggestion }));
+        break;
+      case 'description':
+        setPortalData(prev => ({ ...prev, description: suggestion }));
+        break;
+      case 'tag':
+        setPortalData(prev => ({
+          ...prev,
+          tags: [...new Set([...prev.tags, suggestion])]
+        }));
+        break;
+      case 'call_to_action':
+        // Poderia ser usado em um campo específico
+        break;
+      case 'ar_effect':
+        // Armazenar sugestões de AR para uso futuro
+        console.log('AR Effect suggestion:', suggestion);
+        break;
+      default:
+        break;
+    }
   };
 
   const renderStepIndicator = () => (
@@ -156,97 +205,137 @@ export default function CreatePortal({ onBack }) {
       className="space-y-6"
     >
       <div className="text-center mb-8">
-        <Settings size={64} className="mx-auto mb-4 text-blue-400" />
+        <Brain size={64} className="mx-auto mb-4 text-blue-400" />
         <h2 className="text-2xl font-bold text-white mb-2">
           Configure Seu Portal
         </h2>
         <p className="text-gray-400">
-          Adicione informações e personalize seu portal digital
+          Use IA para analisar sua arte e gerar sugestões automáticas
         </p>
       </div>
 
-      <div className="grid md:grid-cols-2 gap-6">
-        {/* Preview da imagem selecionada */}
-        <div className="space-y-4">
-          <h3 className="text-lg font-semibold text-white">Imagem Principal</h3>
-          {selectedImage ? (
-            <div className="relative">
-              <img
-                src={selectedImage.url}
-                alt="Portal principal"
-                className="w-full h-64 object-cover rounded-lg"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent rounded-lg" />
-              <div className="absolute bottom-4 left-4 text-white">
-                <p className="font-medium">{selectedImage.name}</p>
-                <p className="text-sm opacity-75">Imagem principal do portal</p>
+      <div className="grid lg:grid-cols-2 gap-8">
+        {/* Coluna esquerda: Preview e formulário */}
+        <div className="space-y-6">
+          {/* Preview da imagem selecionada */}
+          <div className="space-y-4">
+            <h3 className="text-lg font-semibold text-white">Imagem Principal</h3>
+            {selectedImage ? (
+              <div className="relative">
+                <img
+                  src={selectedImage.url}
+                  alt="Portal principal"
+                  className="w-full h-64 object-cover rounded-lg"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent rounded-lg" />
+                <div className="absolute bottom-4 left-4 text-white">
+                  <p className="font-medium">{selectedImage.name}</p>
+                  <p className="text-sm opacity-75">Imagem principal do portal</p>
+                </div>
               </div>
+            ) : (
+              <div className="w-full h-64 bg-gray-800 rounded-lg flex items-center justify-center">
+                <p className="text-gray-400">Nenhuma imagem selecionada</p>
+              </div>
+            )}
+          </div>
+
+          {/* Formulário de configuração */}
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-300 mb-2">
+                Título do Portal
+              </label>
+              <input
+                type="text"
+                value={portalData.title}
+                onChange={(e) => setPortalData({ ...portalData, title: e.target.value })}
+                placeholder="Ex: Mona Lisa Digital"
+                className="w-full px-4 py-3 bg-gray-800/50 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-purple-500 transition-colors"
+              />
             </div>
-          ) : (
-            <div className="w-full h-64 bg-gray-800 rounded-lg flex items-center justify-center">
-              <p className="text-gray-400">Nenhuma imagem selecionada</p>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-300 mb-2">
+                Descrição
+              </label>
+              <textarea
+                value={portalData.description}
+                onChange={(e) => setPortalData({ ...portalData, description: e.target.value })}
+                placeholder="Descreva seu portal digital..."
+                rows={4}
+                className="w-full px-4 py-3 bg-gray-800/50 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-purple-500 transition-colors resize-none"
+              />
             </div>
-          )}
+
+            <div>
+              <label className="block text-sm font-medium text-gray-300 mb-2">
+                Categoria
+              </label>
+              <select
+                value={portalData.category}
+                onChange={(e) => setPortalData({ ...portalData, category: e.target.value })}
+                className="w-full px-4 py-3 bg-gray-800/50 border border-gray-700 rounded-lg text-white focus:outline-none focus:border-purple-500 transition-colors"
+              >
+                <option value="art">Arte Clássica</option>
+                <option value="modern">Arte Moderna</option>
+                <option value="digital">Arte Digital</option>
+                <option value="photography">Fotografia</option>
+                <option value="sculpture">Escultura</option>
+                <option value="other">Outro</option>
+              </select>
+            </div>
+
+            {/* Tags */}
+            {portalData.tags.length > 0 && (
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-2">
+                  Tags
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  {portalData.tags.map((tag, index) => (
+                    <span
+                      key={index}
+                      className="px-3 py-1 bg-purple-500/20 text-purple-300 text-sm rounded-full flex items-center space-x-2"
+                    >
+                      <span>{tag}</span>
+                      <button
+                        onClick={() => setPortalData(prev => ({
+                          ...prev,
+                          tags: prev.tags.filter((_, i) => i !== index)
+                        }))}
+                        className="text-purple-400 hover:text-purple-300"
+                      >
+                        ×
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="flex items-center space-x-3">
+              <input
+                type="checkbox"
+                id="isPublic"
+                checked={portalData.isPublic}
+                onChange={(e) => setPortalData({ ...portalData, isPublic: e.target.checked })}
+                className="w-4 h-4 text-purple-600 bg-gray-800 border-gray-600 rounded focus:ring-purple-500"
+              />
+              <label htmlFor="isPublic" className="text-sm text-gray-300">
+                Tornar portal público no marketplace
+              </label>
+            </div>
+          </div>
         </div>
 
-        {/* Formulário de configuração */}
-        <div className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-300 mb-2">
-              Título do Portal
-            </label>
-            <input
-              type="text"
-              value={portalData.title}
-              onChange={(e) => setPortalData({ ...portalData, title: e.target.value })}
-              placeholder="Ex: Mona Lisa Digital"
-              className="w-full px-4 py-3 bg-gray-800/50 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-purple-500 transition-colors"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-300 mb-2">
-              Descrição
-            </label>
-            <textarea
-              value={portalData.description}
-              onChange={(e) => setPortalData({ ...portalData, description: e.target.value })}
-              placeholder="Descreva seu portal digital..."
-              rows={4}
-              className="w-full px-4 py-3 bg-gray-800/50 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-purple-500 transition-colors resize-none"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-300 mb-2">
-              Categoria
-            </label>
-            <select
-              value={portalData.category}
-              onChange={(e) => setPortalData({ ...portalData, category: e.target.value })}
-              className="w-full px-4 py-3 bg-gray-800/50 border border-gray-700 rounded-lg text-white focus:outline-none focus:border-purple-500 transition-colors"
-            >
-              <option value="art">Arte Clássica</option>
-              <option value="modern">Arte Moderna</option>
-              <option value="digital">Arte Digital</option>
-              <option value="photography">Fotografia</option>
-              <option value="sculpture">Escultura</option>
-              <option value="other">Outro</option>
-            </select>
-          </div>
-
-          <div className="flex items-center space-x-3">
-            <input
-              type="checkbox"
-              id="isPublic"
-              checked={portalData.isPublic}
-              onChange={(e) => setPortalData({ ...portalData, isPublic: e.target.checked })}
-              className="w-4 h-4 text-purple-600 bg-gray-800 border-gray-600 rounded focus:ring-purple-500"
-            />
-            <label htmlFor="isPublic" className="text-sm text-gray-300">
-              Tornar portal público no marketplace
-            </label>
-          </div>
+        {/* Coluna direita: Análise de IA */}
+        <div>
+          <AIAnalysisPanel
+            imageUrl={selectedImage?.url}
+            onAnalysisComplete={handleAIAnalysisComplete}
+            onSuggestionApply={handleSuggestionApply}
+          />
         </div>
       </div>
 
