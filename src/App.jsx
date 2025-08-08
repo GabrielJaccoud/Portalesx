@@ -3,6 +3,8 @@ import { Camera, Sparkles, Users, TrendingUp } from 'lucide-react';
 import { AuthProvider } from './contexts/AuthContext';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 import CreatePortal from './pages/CreatePortal';
+import ExploreMode from './pages/ExploreMode';
+import Marketplace from './pages/Marketplace';
 import PortalButton from './components/PortalButton';
 import PortalCard from './components/PortalCard';
 import Navigation from './components/Navigation';
@@ -163,16 +165,9 @@ function App() {
   );
 
   const renderExplore = () => (
-    <div className="px-4 py-8 text-center">
-      <Sparkles size={64} className="mx-auto mb-4 text-accent" />
-      <h2 className="text-2xl font-bold mb-4">Modo Explorador</h2>
-      <p className="text-muted-foreground mb-6">
-        Use a câmera para descobrir portais ocultos em obras de arte
-      </p>
-      <PortalButton variant="outline" onClick={handleExplorePortals}>
-        Explorar Portais
-      </PortalButton>
-    </div>
+    <ProtectedRoute>
+      <ExploreMode onBack={() => setActiveTab("home")} />
+    </ProtectedRoute>
   );
 
   const renderContent = () => {
@@ -184,12 +179,7 @@ function App() {
       case 'explore':
         return renderExplore();
       case 'marketplace':
-        return (
-          <div className="px-4 py-8 text-center">
-            <h2 className="text-2xl font-bold mb-4">Marketplace</h2>
-            <p className="text-muted-foreground">Em breve...</p>
-          </div>
-        );
+        return <Marketplace onBack={() => setActiveTab("home")} />;
       case 'profile':
         return (
           <div className="px-4 py-8 text-center">
