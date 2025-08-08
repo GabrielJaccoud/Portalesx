@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { Camera, Sparkles, Users, TrendingUp } from 'lucide-react';
+import { AuthProvider } from './contexts/AuthContext';
+import ProtectedRoute from './components/auth/ProtectedRoute';
 import PortalButton from './components/PortalButton';
 import PortalCard from './components/PortalCard';
 import Navigation from './components/Navigation';
@@ -154,16 +156,18 @@ function App() {
   );
 
   const renderCreate = () => (
-    <div className="px-4 py-8 text-center">
-      <Camera size={64} className="mx-auto mb-4 text-primary" />
-      <h2 className="text-2xl font-bold mb-4">Modo Criador</h2>
-      <p className="text-muted-foreground mb-6">
-        Transforme suas obras de arte em portais digitais interativos
-      </p>
-      <PortalButton onClick={handleCreatePortal} disabled={isLoading}>
-        {isLoading ? <CosmicLoader size="sm" /> : 'Comece a Criar'}
-      </PortalButton>
-    </div>
+    <ProtectedRoute>
+      <div className="px-4 py-8 text-center">
+        <Camera size={64} className="mx-auto mb-4 text-primary" />
+        <h2 className="text-2xl font-bold mb-4">Modo Criador</h2>
+        <p className="text-muted-foreground mb-6">
+          Transforme suas obras de arte em portais digitais interativos
+        </p>
+        <PortalButton onClick={handleCreatePortal} disabled={isLoading}>
+          {isLoading ? <CosmicLoader size="sm" /> : 'Comece a Criar'}
+        </PortalButton>
+      </div>
+    </ProtectedRoute>
   );
 
   const renderExplore = () => (
@@ -207,18 +211,20 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen cosmic-bg relative">
-      <FloatingParticles count={30} />
-      
-      <main className="pb-20">
-        {renderContent()}
-      </main>
-      
-      <Navigation 
-        activeTab={activeTab} 
-        onTabChange={setActiveTab} 
-      />
-    </div>
+    <AuthProvider>
+      <div className="min-h-screen cosmic-bg relative">
+        <FloatingParticles count={30} />
+        
+        <main className="pb-20">
+          {renderContent()}
+        </main>
+        
+        <Navigation 
+          activeTab={activeTab} 
+          onTabChange={setActiveTab} 
+        />
+      </div>
+    </AuthProvider>
   );
 }
 
