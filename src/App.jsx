@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Camera, Sparkles, Users, TrendingUp } from 'lucide-react';
 import { AuthProvider } from './contexts/AuthContext';
 import ProtectedRoute from './components/auth/ProtectedRoute';
+import CreatePortal from './pages/CreatePortal';
 import PortalButton from './components/PortalButton';
 import PortalCard from './components/PortalCard';
 import Navigation from './components/Navigation';
@@ -157,16 +158,7 @@ function App() {
 
   const renderCreate = () => (
     <ProtectedRoute>
-      <div className="px-4 py-8 text-center">
-        <Camera size={64} className="mx-auto mb-4 text-primary" />
-        <h2 className="text-2xl font-bold mb-4">Modo Criador</h2>
-        <p className="text-muted-foreground mb-6">
-          Transforme suas obras de arte em portais digitais interativos
-        </p>
-        <PortalButton onClick={handleCreatePortal} disabled={isLoading}>
-          {isLoading ? <CosmicLoader size="sm" /> : 'Comece a Criar'}
-        </PortalButton>
-      </div>
+      <CreatePortal onBack={() => setActiveTab('home')} />
     </ProtectedRoute>
   );
 
@@ -209,6 +201,15 @@ function App() {
         return renderHome();
     }
   };
+
+  // Se estiver na página de criação, renderizar sem layout principal
+  if (activeTab === 'create') {
+    return (
+      <AuthProvider>
+        {renderCreate()}
+      </AuthProvider>
+    );
+  }
 
   return (
     <AuthProvider>
