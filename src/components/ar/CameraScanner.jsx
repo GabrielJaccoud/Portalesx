@@ -1,6 +1,6 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { Camera, Scan, RotateCcw, FlashOff, Flash, Settings } from 'lucide-react';
+import { Camera, Scan, RotateCcw, Flashlight, Settings } from 'lucide-react';
 import Webcam from 'react-webcam';
 
 export default function CameraScanner({ 
@@ -161,7 +161,7 @@ export default function CameraScanner({
             whileTap={{ scale: 0.9 }}
             title="Flash"
           >
-            {flashEnabled ? <Flash size={20} /> : <FlashOff size={20} />}
+            {flashEnabled ? <Flashlight size={20} /> : <Flashlight size={20} className="opacity-50" />}
           </motion.button>
         </div>
       )}

@@ -72,7 +72,7 @@ describe('AROverlay', () => {
     )
     
     // Encontrar e clicar no botão de fechar (ícone Eye)
-    const closeButton = screen.getByRole('button')
+    const closeButton = screen.getByRole("button", { name: "Fechar AR Overlay" });
     fireEvent.click(closeButton)
     
     expect(handleClose).toHaveBeenCalledTimes(1)

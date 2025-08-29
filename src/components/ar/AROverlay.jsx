@@ -262,6 +262,7 @@ export default function AROverlay({
               className="p-3 bg-black/50 backdrop-blur-sm rounded-full text-white hover:bg-black/70 transition-colors"
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
+              aria-label="Fechar AR Overlay"
             >
               <Eye size={20} />
             </motion.button>

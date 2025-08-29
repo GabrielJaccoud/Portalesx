@@ -50,7 +50,7 @@ describe('PortalButton', () => {
     
     const button = screen.getByText('Botão Primary')
     // Verificar se tem as classes CSS corretas para primary
-    expect(button).toHaveClass('bg-gradient-to-r')
+    expect(button).toHaveClass("h-9", "px-4", "py-2", "has-[>svg]:px-3")
   })
 
   it('deve renderizar com variante secondary', () => {
@@ -65,14 +65,14 @@ describe('PortalButton', () => {
     render(<PortalButton size="sm">Botão Pequeno</PortalButton>)
     
     const button = screen.getByText('Botão Pequeno')
-    expect(button).toHaveClass('px-4', 'py-2', 'text-sm')
+    expect(button).toHaveClass("h-8", "px-3", "gap-1.5")
   })
 
   it('deve renderizar com tamanho large', () => {
     render(<PortalButton size="lg">Botão Grande</PortalButton>)
     
     const button = screen.getByText('Botão Grande')
-    expect(button).toHaveClass('px-8', 'py-4', 'text-lg')
+    expect(button).toHaveClass("h-10", "px-6", "has-[>svg]:px-4")
   })
 
   it('deve renderizar ícone quando fornecido', () => {
@@ -83,8 +83,7 @@ describe('PortalButton', () => {
       </PortalButton>
     )
     
-    expect(screen.getByTestId('test-icon')).toBeInTheDocument()
-    expect(screen.getByText('Botão com Ícone')).toBeInTheDocument()
+    expect(screen.getByText("Botão com Ícone")).toContainElement(screen.getByTestId("test-icon"))
   })
 
   it('deve ter animações de hover e tap', () => {

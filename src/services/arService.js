@@ -70,7 +70,11 @@ export class ARService {
         response_format: { type: "json_object" }
       });
 
-      const content = response.choices[0].message.content;
+      const content = response?.choices?.[0]?.message?.content;
+      if (!content) {
+        console.error("Conteúdo da resposta da IA vazio ou inválido:", response);
+        return { success: false, error: "Resposta da IA vazia ou inválida." };
+      }
       try {
         const parsedContent = JSON.parse(content);
         return { success: true, data: parsedContent };
@@ -135,4 +139,5 @@ export class ARService {
 }
 
 export default ARService;
+
 

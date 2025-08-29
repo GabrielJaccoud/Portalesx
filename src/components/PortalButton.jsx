@@ -1,6 +1,6 @@
 import React from 'react';
 import { Button } from './ui/button';
-import { cn } from '../lib/utils';
+import { cn } from "../lib/utils";
 import '../App.css';
 
 const PortalButton = ({ 
@@ -25,6 +25,7 @@ const PortalButton = ({
         className
       )}
       size={size}
+      icon={props.icon}
       {...props}
     >
       {children}
